@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.22)
+project(stereoshift LANGUAGES CXX)
+find_package(OpenXR REQUIRED CONFIG)
+add_library(stereoshift SHARED render.cpp xr.cpp)
+target_compile_features(stereoshift PRIVATE cxx_std_17)
+target_compile_definitions(stereoshift PRIVATE XR_USE_PLATFORM_ANDROID XR_USE_GRAPHICS_API_OPENGL_ES)
+target_compile_options(stereoshift PRIVATE -Wall -Wextra -Wno-missing-field-initializers)
+target_link_libraries(stereoshift PRIVATE android log EGL GLESv3 OpenXR::openxr_loader OpenXR::headers)
