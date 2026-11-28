@@ -13,13 +13,13 @@ jobs:
           java-version: '17'
       - name: Install Android tools
         run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0'
       - name: Verify bundled model
         run: echo '01aa7a23de3f4a0ee1a2bb9997e6918104c85a9f95dea46d27b9b3fb0c6b9001  app/src/main/assets/depth.onnx' | sha256sum -c -
       - run: ./gradlew --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: stereoshift-quest-browser-debug
+          name: pane-browser-debug
           path: app/build/outputs/apk/debug/app-debug.apk
 
   preview-release:
@@ -31,13 +31,13 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: stereoshift-quest-browser-debug
+          name: pane-browser-debug
       - name: Publish the sideloadable preview
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           VERSION: ${{ github.ref_name }}
         run: |
-          mv app-debug.apk StereoShift-Quest-Browser.apk
-          sha256sum StereoShift-Quest-Browser.apk > SHA256SUMS.txt
-          gh release create "$VERSION" --repo "$REPOSITORY" --verify-tag --prerelease --title "StereoShift Browser $VERSION" --notes "Debug-signed arm64 preview for sideloading. See the repository for controls, offline samples and hardware verification status." StereoShift-Quest-Browser.apk SHA256SUMS.txt
+          mv app-debug.apk Pane-Browser.apk
+          sha256sum Pane-Browser.apk > SHA256SUMS.txt
+          gh release create "$VERSION" --repo "$REPOSITORY" --verify-tag --prerelease --title "Pane Browser $VERSION" --notes "General-purpose browser for Quest with automatic inline stereo for eligible photos, thumbnails and playing videos. Requires Horizon OS SDK 207 or later for stereo. Includes an offline sample. Built and checked on Android. Physical Quest 3 validation is pending. Debug-signed arm64 APK for sideloading." Pane-Browser.apk SHA256SUMS.txt

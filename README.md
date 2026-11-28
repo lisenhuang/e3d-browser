@@ -1,60 +1,60 @@
-# StereoShift Browser
+# Pane Browser
 
-StereoShift Browser is a standalone Android browser prototype for Meta Quest 3. Open an HTTPS website, point at the browser panel with a Touch controller, and turn a web photo or video into a stereoscopic view as you browse. A local depth model and an OpenXR renderer generate both eye views on the headset.
+Pane is a general-purpose browser for Quest 3. Open a website in a resizable Horizon OS window and its eligible photos, small thumbnails and videos gain depth where the site placed them. You can read the article, follow a link or play a video with the page’s own controls. There is no immersive launch or fullscreen step.
 
-![StereoShift Browser running in an Android XR emulator](docs/browser-panel.webp)
+The browser has a familiar tab strip and address bar, web search, bookmarks, history, find in page and a system keyboard. It is an independent Android System WebView browser with its own interface and local browsing profile. Meta account sync, Meta Browser extensions and WebXR sessions are outside this preview.
 
-## Try it
+![An article open in Pane Browser with two photos, an inline video and a small thumbnail. Android emulator screenshot.](docs/inline-media.webp)
 
-1. Download the APK from the [preview release](https://github.com/lisenhuang/stereoshift-quest-browser/releases/tag/v0.1.0-alpha.2). Install the arm64 debug APK on a developer-enabled headset using `adb install -r StereoShift-Quest-Browser.apk`. Open **StereoShift Browser** from Unknown Sources.
-2. Choose **Open photo** or **Play motion study** on the start page. Both samples are bundled and work offline. Use the address field to open an HTTPS site or search with DuckDuckGo.
-3. If the sample video is paused, use its play control. Select the **Flat** button once for **Media 3D**, again for **Page 3D**, and again to return to flat viewing. The toolbar stays at screen depth. A small status label reports when the first depth map is ready.
-4. Point either Touch controller and press its index trigger to click. Use the thumbstick to scroll. The address field and supported webpage text fields open a keyboard inside the panel.
+## Install on Quest 3
 
-### Viewing modes
+1. Download `Pane-Browser.apk` from the [preview release](https://github.com/lisenhuang/stereoshift-quest-browser/releases/tag/v0.2.0-alpha.1). A developer-enabled Quest 3 and ADB are required for sideloading.
+2. Run `adb install -r Pane-Browser.apk`. Open **Pane Browser** from **Unknown Sources** in the app library.
+3. Open **⋯ → Inline media sample**, then press play on the right-hand video. Check the two pictures, the small rover thumbnail and the playing video while the tab bar and captions stay aligned. The example works offline.
+4. Enter any HTTP or HTTPS address to browse. The overlapping-rectangles button beside the address bar switches inline 3D on or off.
 
-| Mode | What gets depth |
+Inline 3D is enabled by default when the device exposes **Horizon OS SDK 207 or later**. Other devices can browse in 2D. The SDK number refers to Meta’s OS API, independent of the Android API level. This preview uses debug signing. Builds with different signing certificates cannot update each other in place. Uninstalling an earlier preview removes its local browsing data.
+
+## What gets depth
+
+| Page content | Behaviour |
 | --- | --- |
-| Flat | The browser displays one flat page. |
-| Media 3D | The largest visible top-level image or video gets depth. Text and controls outside that rectangle stay flat. |
-| Page 3D | The model interprets the visible web viewport as one picture. This includes sites using canvases and embeds where the underlying, unprotected pixels are composited into the panel. |
+| HTML images, including linked images and thumbnails | Multiple visible images can gain depth simultaneously. Each gets a depth map of its own. |
+| Inline HTML video | Playback continues in the page. The browser refreshes the colour frames and updates estimated depth asynchronously. |
+| Headings, captions, links and the browser toolbar | The regular WebView and Android controls remain at window depth and handle input. |
+| Protected video, cross-origin frame interiors, canvas players and CSS backgrounds | Outside automatic conversion. Website and WebView playback support varies. |
 
-The flat Android emulator path displays an SBS preview for inspecting both eye images on a monitor. On Quest, each eye receives its own world-anchored OpenXR quad.
+The detector considers up to 32 visible media rectangles, each at least 12 CSS pixels wide and high. It can examine borderless, same-origin frames. A visibility grid approximates overlapping content. Complex masks, transformed elements and site-specific video controls can produce imperfect boundaries. The overlay clears on scroll and resize and resumes after it locates the media again.
 
-## Build from source
+## How the window produces stereo
 
-Use JDK 17, Android SDK Platform 36, NDK 27.2.12479018 and CMake 3.22.1. Android Studio can install the SDK components. Point `ANDROID_HOME` or an untracked `local.properties` at the SDK.
+The WebView renders the original page. A geometry-only script locates visible media. Android PixelCopy samples the browser window, and a bundled, quantized Depth Anything V2 Small model estimates relative depth for each crop at 224 × 168 on an ONNX Runtime worker. The app caches depth for still images and refreshes it for playing videos. Conversion runs on the device.
+
+OpenGL ES generates horizontally displaced left and right views on a transparent surface over the page. Pixels outside the media pass through to the original WebView. Horizon OS splits the surface buffer between the eyes and places it in the regular app window. Fine edges can stretch and scene cuts can briefly retain depth from a previous frame. [Meta’s stereo surface composition guide](https://developers.meta.com/vr/documentation/android-apps/stereo-surface-composition/)
+
+## Verification
+
+The arm64 APK was built and exercised on an Android emulator. In the bundled article, both photographs, the thumbnail and the playing video had distinct left and right pixels at the same time. Consecutive video frames changed. The sampled heading and caption differed by less than 0.01 of 255 intensity levels on average between eyes. An external HTTPS page opened in another tab and was saved to bookmarks.
+
+The image above is the ordinary window. The capture below shows the two packed views in a developer diagnostic on the emulator. Physical Quest 3 eye routing, coexistence with other Horizon windows, perceived depth, comfort and sustained frame rate still need headset testing.
+
+![Diagnostic capture showing both eye images for the same article while the video plays.](docs/eye-buffer.webp)
+
+## Build and inspect
+
+Use JDK 17, Android SDK Platform 36 and Build Tools 35.0.0. Set `ANDROID_HOME` or configure the SDK location in Android Studio.
 
 ```sh
 ./gradlew assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb shell am start -n app.stereoshift.quest/.BrowserActivity
+adb shell am start -a android.intent.action.MAIN -n app.stereoshift.quest/.BrowserActivity
 ```
 
-GitHub Actions also builds a debug APK from the checked-in Gradle wrapper. The model is included in the repository. A fresh build downloads the Android dependencies. Inference works offline after installation.
+To inspect the packed buffer on a non-Meta arm64 Android emulator with a debug build, force-stop the app and start the diagnostic. Open the sample from the browser menu and enable inline 3D if it was previously switched off.
 
-## How the browser works
+```sh
+adb shell am force-stop app.stereoshift.quest
+adb shell am start -a android.intent.action.MAIN -n app.stereoshift.quest/.BrowserActivity --ez pane.test.packed true
+```
 
-Android System WebView renders into a 1280 × 800 virtual display backed by a GPU texture. A single browser session supplies navigation, video playback and ordinary web controls. The app samples the visible panel directly, so the page never needs to send its source video to a conversion service.
-
-For the active region, OpenGL ES downsamples the live color texture to 224 × 168. The quantized Depth Anything V2 Small model estimates relative depth on a two-thread ONNX Runtime CPU worker. The GPU uses that estimate to shift pixels horizontally for each eye. Playback and head tracking continue while the next map is being calculated. Only one inference runs at a time. The OpenXR compositor positions the two eye-specific layers in the same physical location.
-
-## Verification
-
-The arm64 APK was built locally and the Android preview was exercised with an emulator. The in-panel keyboard entered a URL, the browser loaded an external HTTPS page, and both bundled samples produced different left- and right-eye pixels. The video also changed between consecutive frames. A separate Android XR emulator entered a focused OpenXR session and displayed the world-anchored browser panel. The screenshots show emulator output.
-
-![Left and right views of the same photo in Media 3D](docs/stereo-preview.webp)
-
-CI builds debug APKs and publishes tagged previews with a SHA-256 checksum. Preview builds from separate CI runs can use different debug signing certificates. If Android reports a signature mismatch when updating, uninstalling the old preview removes its browsing data.
-
-## Prototype scope
-
-- The prototype targets Quest 3 with Touch controllers. It requires an installed Android System WebView. It has a single tab, an in-panel keyboard and offline photo and video samples.
-- Navigation supports HTTPS. Sites control their own login, playback and embedding requirements. Protected video surfaces can appear black. Cross-origin frames and canvas-based players are outside the automatic media detector.
-- Depth quality and inference speed depend on the scene and device. Fast cuts can briefly reuse a stale depth map, and fine edges may show stretching. The model estimates depth from the source image and can misinterpret it.
-- Physical Quest 3 controller alignment, stereo comfort, sustained playback speed and thermal behaviour need headset validation. Check a portrait photo, a moving foreground subject, a hard cut and ten minutes of playback before relying on the headset experience.
-- The app uses native OpenGL ES and OpenXR. The iOS app’s Core ML package and Metal source are separate from this implementation.
-
-## Credits
-
-The [third-party notices](notices/README.md) cover the model, runtime libraries, typeface and NASA sample image.
+GitHub Actions builds each revision and attaches an APK and SHA-256 checksum to tagged previews. The application ID and GitHub repository retain the earlier prototype’s name for continuity. The [third-party notices](notices/README.md) credit the model, runtime and sample media.
