@@ -43,7 +43,14 @@ public final class BrowserActivity extends Activity {
   private InlineStereo inline;
   private DepthEngine engine;
   private SharedPreferences prefs;
-  private boolean diagnostic, onDevice, enabled, resumed, unavailable, editing, narrow;
+  private boolean diagnostic,
+      onDevice,
+      enabled,
+      resumed,
+      unavailable,
+      surfaceReady,
+      editing,
+      narrow;
   private String script;
   private ValueCallback<Uri[]> files;
   private WebChromeClient.CustomViewCallback fullCallback;
@@ -66,7 +73,8 @@ public final class BrowserActivity extends Activity {
         BuildConfig.DEBUG
             && !onDevice
             && Intent.ACTION_MAIN.equals(getIntent().getAction())
-            && getIntent().getBooleanExtra("pane.test.packed", false);
+            && (getIntent().getBooleanExtra("e3d.test.packed", false)
+                || getIntent().getBooleanExtra("pane.test.packed", false));
     enabled = prefs.getBoolean("inline", true);
     readMap("bookmarks", bookmarks);
     readMap("history", history);
@@ -137,7 +145,7 @@ public final class BrowserActivity extends Activity {
     bookmark = icon(R.drawable.ic_star, "Save bookmark", v -> toggleBookmark());
     field.addView(bookmark, dp(34), -1);
     toolbar.addView(field, new LinearLayout.LayoutParams(0, dp(39), 1));
-    stereo = tool(R.drawable.ic_layers, "Inline 3D", v -> toggleStereo());
+    stereo = tool(R.drawable.ic_layers, "Window 3D", v -> toggleStereo());
     more = tool(R.drawable.ic_more, "Browser menu", v -> menu());
     progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
     progress.setMax(100);
@@ -365,6 +373,7 @@ public final class BrowserActivity extends Activity {
             }
             stopStereo();
             fullView = view;
+            sync();
             fullCallback = cb;
             viewport.addView(view, new FrameLayout.LayoutParams(-1, -1));
           }
@@ -463,8 +472,9 @@ public final class BrowserActivity extends Activity {
   private void sync() {
     if (selected == null || address == null) return;
     String u = selected.url;
-    boolean home = LocalPages.HOME.equals(u);
-    if (!editing) address.setText(home ? "" : SAMPLE.equals(u) ? "pane://sample" : u);
+    boolean home = LocalPages.matchesPath(u, "/");
+    if (!editing)
+      address.setText(home ? "" : LocalPages.matchesPath(u, "/sample.html") ? "e3d://sample" : u);
     originIcon.setImageResource(
         home
             ? R.drawable.ic_search
@@ -478,14 +488,14 @@ public final class BrowserActivity extends Activity {
     reload.setImageResource(selected.loading ? R.drawable.ic_close : R.drawable.ic_reload);
     reload.setContentDescription(selected.loading ? "Stop loading" : "Reload");
     bookmark.setColorFilter(bookmarks.containsKey(u) ? BLUE : TEXT);
-    stereo.setColorFilter(enabled && (onDevice || diagnostic) && !unavailable ? BLUE : MUTED);
-    stereo.setContentDescription(
-        "Inline 3D: "
-            + (unavailable || !(onDevice || diagnostic) ? "unavailable" : enabled ? "on" : "off"));
+    stereo.setColorFilter(surfaceReady ? BLUE : MUTED);
+    String status = window3DStatus();
+    stereo.setContentDescription(status);
+    stereo.setTooltipText(status);
   }
 
   private String titleFor(String url) {
-    if (LocalPages.HOME.equals(url)) return "New tab";
+    if (LocalPages.matchesPath(url, "/")) return "New tab";
     String h = Uri.parse(url).getHost();
     return h == null ? "Tab" : h;
   }
@@ -495,8 +505,10 @@ public final class BrowserActivity extends Activity {
     if (raw.isEmpty()) return;
     Uri uri = Uri.parse(raw);
     String target;
-    if (raw.equalsIgnoreCase("pane://sample")) target = SAMPLE;
-    else if (raw.equalsIgnoreCase("pane://newtab")) target = LocalPages.HOME;
+    if (raw.equalsIgnoreCase("e3d://sample") || raw.equalsIgnoreCase("pane://sample"))
+      target = SAMPLE;
+    else if (raw.equalsIgnoreCase("e3d://newtab") || raw.equalsIgnoreCase("pane://newtab"))
+      target = LocalPages.HOME;
     else if (isWeb(uri)) target = raw;
     else if (raw.contains("://")
         || raw.matches("(?i)^(javascript|data|file|content|intent|about):.*")) {
@@ -549,12 +561,27 @@ public final class BrowserActivity extends Activity {
     Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
   }
 
+  private String window3DStatus() {
+    if (!(onDevice || diagnostic)) return "Window 3D · Unavailable";
+    if (unavailable) return "Window 3D · Retry";
+    if (!enabled) return "Window 3D · Off";
+    if (surfaceReady) return diagnostic ? "Window 3D · Preview" : "Window 3D · On";
+    return fullView != null ? "Window 3D · Paused" : "Window 3D · Starting";
+  }
+
   private void toggleStereo() {
-    if (unavailable || !(onDevice || diagnostic)) {
-      toast("Inline 3D needs a compatible Horizon OS window on SDK 207 or later");
+    if (!(onDevice || diagnostic)) {
+      toast("Window 3D requires Horizon OS SDK 207 or later");
       return;
     }
-    enabled = !enabled;
+    if (unavailable) {
+      unavailable = false;
+      engine.close();
+      engine = new DepthEngine(this);
+      enabled = true;
+    } else {
+      enabled = !enabled;
+    }
     prefs.edit().putBoolean("inline", enabled).apply();
     if (enabled) startStereo();
     else stopStereo();
@@ -578,15 +605,20 @@ public final class BrowserActivity extends Activity {
             script,
             diagnostic,
             () -> {
+              surfaceReady = true;
+              sync();
+            },
+            () -> {
               if (isDestroyed()) return;
               unavailable = true;
               stopStereo();
               sync();
-              toast("Inline 3D is unavailable in this window");
+              toast("Window 3D could not start. Select Window 3D to retry.");
             });
   }
 
   private void stopStereo() {
+    surfaceReady = false;
     if (inline != null) {
       inline.close();
       inline = null;
@@ -617,7 +649,8 @@ public final class BrowserActivity extends Activity {
       "History",
       "Find in page",
       "Share page",
-      "Inline media sample"
+      "Inline media sample",
+      window3DStatus()
     };
     for (int i = 0; i < actions.length; i++) p.getMenu().add(0, i, i, actions[i]);
     p.getMenu().getItem(2).setEnabled(selected.web.canGoForward());
@@ -644,6 +677,7 @@ public final class BrowserActivity extends Activity {
               startActivity(Intent.createChooser(s, "Share page"));
             }
             case 8 -> selected.web.loadUrl(SAMPLE);
+            case 9 -> toggleStereo();
           }
           return true;
         });

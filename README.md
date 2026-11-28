@@ -1,19 +1,19 @@
-# Pane Browser
+# E3D Browser
 
-Pane is a general-purpose browser for Quest 3. Open a website in a resizable Horizon OS window and its eligible photos, small thumbnails and videos gain depth where the site placed them. You can read the article, follow a link or play a video with the page’s own controls. There is no immersive launch or fullscreen step.
+E3D Browser is a general-purpose browser for Quest 3. Open a website in a resizable Horizon OS window and its eligible photos, small thumbnails and videos gain depth where the site placed them. You can read the article, follow a link or play a video with the page’s own controls. There is no immersive launch or fullscreen step.
 
 The browser has a familiar tab strip and address bar, web search, bookmarks, history, find in page and a system keyboard. It is an independent Android System WebView browser with its own interface and local browsing profile. Meta account sync, Meta Browser extensions and WebXR sessions are outside this preview.
 
-![An article open in Pane Browser with two photos, an inline video and a small thumbnail. Android emulator screenshot.](docs/inline-media.webp)
+![An article open in E3D Browser with two photos, an inline video and a small thumbnail. Android emulator screenshot.](docs/inline-media.webp)
 
 ## Install on Quest 3
 
-1. Download `Pane-Browser.apk` from the [preview release](https://github.com/lisenhuang/stereoshift-quest-browser/releases/tag/v0.2.0-alpha.1). A developer-enabled Quest 3 and ADB are required for sideloading.
-2. Run `adb install -r Pane-Browser.apk`. Open **Pane Browser** from **Unknown Sources** in the app library.
+1. Download `E3D-Browser.apk` from the [preview release](https://github.com/lisenhuang/e3d-browser/releases/tag/v0.2.0-alpha.2). A developer-enabled Quest 3 and ADB are required for sideloading.
+2. Run `adb install -r E3D-Browser.apk`. Open **E3D Browser** from **Unknown Sources** in the app library.
 3. Open **⋯ → Inline media sample**, then press play on the right-hand video. Check the two pictures, the small rover thumbnail and the playing video while the tab bar and captions stay aligned. The example works offline.
-4. Enter any HTTP or HTTPS address to browse. The overlapping-rectangles button beside the address bar switches inline 3D on or off.
+4. Enter any HTTP or HTTPS address to browse. Open **⋯ → Window 3D** to see the browser-wide setting. **On** means E3D Browser has configured its stereo surface. Select it to turn the effect off or on. The overlapping-rectangles button beside the address bar also toggles it.
 
-Inline 3D is enabled by default when the device exposes **Horizon OS SDK 207 or later**. Other devices can browse in 2D. The SDK number refers to Meta’s OS API, independent of the Android API level. This preview uses debug signing. Builds with different signing certificates cannot update each other in place. Uninstalling an earlier preview removes its local browsing data.
+Window 3D is enabled by default when the device exposes **Horizon OS SDK 207 or later**. The setting applies across tabs to eligible media on ordinary websites. E3D Browser uses the native Horizon OS window API independently of experimental flags in Meta Quest Browser. Other devices can browse in 2D. The SDK number refers to Meta’s OS API, independent of the Android API level. This preview uses debug signing. Builds with different signing certificates cannot update each other in place. Uninstalling an earlier preview removes its local browsing data.
 
 ## What gets depth
 
@@ -54,7 +54,7 @@ To inspect the packed buffer on a non-Meta arm64 Android emulator with a debug b
 
 ```sh
 adb shell am force-stop app.stereoshift.quest
-adb shell am start -a android.intent.action.MAIN -n app.stereoshift.quest/.BrowserActivity --ez pane.test.packed true
+adb shell am start -a android.intent.action.MAIN -n app.stereoshift.quest/.BrowserActivity --ez e3d.test.packed true
 ```
 
-GitHub Actions builds each revision and attaches an APK and SHA-256 checksum to tagged previews. The application ID and GitHub repository retain the earlier prototype’s name for continuity. The [third-party notices](notices/README.md) credit the model, runtime and sample media.
+GitHub Actions builds each revision and attaches an APK and SHA-256 checksum to tagged previews. The Android application ID is retained for update compatibility. The [third-party notices](notices/README.md) credit the model, runtime and sample media.

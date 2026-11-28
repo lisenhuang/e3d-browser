@@ -19,7 +19,7 @@ jobs:
       - run: ./gradlew --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: pane-browser-debug
+          name: e3d-browser-debug
           path: app/build/outputs/apk/debug/app-debug.apk
 
   preview-release:
@@ -31,13 +31,13 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: pane-browser-debug
+          name: e3d-browser-debug
       - name: Publish the sideloadable preview
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           VERSION: ${{ github.ref_name }}
         run: |
-          mv app-debug.apk Pane-Browser.apk
-          sha256sum Pane-Browser.apk > SHA256SUMS.txt
-          gh release create "$VERSION" --repo "$REPOSITORY" --verify-tag --prerelease --title "Pane Browser $VERSION" --notes "General-purpose browser for Quest with automatic inline stereo for eligible photos, thumbnails and playing videos. Requires Horizon OS SDK 207 or later for stereo. Includes an offline sample. Built and checked on Android. Physical Quest 3 validation is pending. Debug-signed arm64 APK for sideloading." Pane-Browser.apk SHA256SUMS.txt
+          mv app-debug.apk E3D-Browser.apk
+          sha256sum E3D-Browser.apk > SHA256SUMS.txt
+          gh release create "$VERSION" --repo "$REPOSITORY" --verify-tag --prerelease --title "E3D Browser $VERSION" --notes "E3D Browser enables Window 3D by default for eligible photos, thumbnails and videos across tabs. Check its state in the browser menu. Requires Horizon OS SDK 207 or later for stereo. Includes an offline sample. Built and checked on Android. Physical Quest 3 validation is pending. Debug-signed arm64 APK for sideloading." E3D-Browser.apk SHA256SUMS.txt

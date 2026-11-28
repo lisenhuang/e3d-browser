@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:metavr="http://schemas.meta.com/metavr-sdk">
     <uses-permission android:name="android.permission.INTERNET"/>
     <metavr:uses-metavr-sdk metavr:minSdkVersion="69" metavr:targetSdkVersion="207"/>
-    <application android:label="Pane Browser" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.NoActionBar"
+    <application android:label="E3D Browser" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.NoActionBar"
         android:allowBackup="false" android:usesCleartextTraffic="true" android:hardwareAccelerated="true">
         <activity android:name=".BrowserActivity" android:exported="true" android:resizeableActivity="true"
             android:windowSoftInputMode="adjustResize" android:configChanges="screenSize|smallestScreenSize|orientation|keyboardHidden|keyboard|screenLayout|density|uiMode">

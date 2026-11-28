@@ -40,13 +40,24 @@ final class InlineStereo {
       DepthEngine engine,
       String scan,
       boolean diagnostic,
+      Runnable ready,
       Runnable failed) {
     this.activity = activity;
     this.viewport = viewport;
     this.web = web;
     this.engine = engine;
     this.scan = scan;
-    layer = new PageLayer(activity, diagnostic, this::release, failed);
+    layer =
+        new PageLayer(
+            activity,
+            diagnostic,
+            this::release,
+            () -> {
+              if (!closed) ready.run();
+            },
+            () -> {
+              if (!closed) failed.run();
+            });
     layer.clear(epoch);
     viewport.addView(layer, new FrameLayout.LayoutParams(-1, -1));
     web.addOnLayoutChangeListener(layout);

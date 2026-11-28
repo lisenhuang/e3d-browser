@@ -32,17 +32,23 @@ final class PageLayer extends GLSurfaceView implements GLSurfaceView.Renderer {
 
   private final boolean diagnostic;
   private final Consumer<Bitmap> release;
-  private final Runnable failed;
+  private final Runnable ready, failed;
   private Frame pending;
   private volatile long generation;
   private int program, color, depth, w, h, colorW, colorH;
   private int mappedRect, mappedEye, basePass, coverage, controlEdge, radii;
-  private boolean broken;
+  private volatile boolean broken;
 
-  PageLayer(Context context, boolean diagnostic, Consumer<Bitmap> release, Runnable failed) {
+  PageLayer(
+      Context context,
+      boolean diagnostic,
+      Consumer<Bitmap> release,
+      Runnable ready,
+      Runnable failed) {
     super(context);
     this.diagnostic = diagnostic;
     this.release = release;
+    this.ready = ready;
     this.failed = failed;
     setZOrderOnTop(true);
     setEGLContextClientVersion(3);
@@ -72,7 +78,8 @@ final class PageLayer extends GLSurfaceView implements GLSurfaceView.Renderer {
   @Override
   protected void onSizeChanged(int w, int h, int oldW, int oldH) {
     super.onSizeChanged(w, h, oldW, oldH);
-    if (w > 0 && h > 0) {
+    // Horizon OS sizes the stereo buffer. Only the non-Meta packed preview needs this.
+    if (diagnostic && w > 0 && h > 0) {
       float scale = Math.min(1f, Math.min(2048f / w, 2048f / h));
       getHolder()
           .setFixedSize(2 * Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale)));
@@ -205,7 +212,7 @@ void main(){
           null);
     } catch (RuntimeException e) {
       broken = true;
-      Log.e("PaneBrowser", "Stereo renderer unavailable", e);
+      Log.e("E3DBrowser", "Stereo renderer unavailable", e);
       post(failed);
     }
   }
@@ -216,8 +223,19 @@ void main(){
 
   @Override
   public void onSurfaceChanged(GL10 ignored, int width, int height) {
-    w = width;
-    h = height;
+    // The callback can describe the logical holder. Address both eyes in the EGL drawable.
+    var display = EGL14.eglGetCurrentDisplay();
+    var surface = EGL14.eglGetCurrentSurface(EGL14.EGL_DRAW);
+    int[] size = new int[1];
+    w =
+        EGL14.eglQuerySurface(display, surface, EGL14.EGL_WIDTH, size, 0) && size[0] > 0
+            ? size[0]
+            : width;
+    h =
+        EGL14.eglQuerySurface(display, surface, EGL14.EGL_HEIGHT, size, 0) && size[0] > 0
+            ? size[0]
+            : height;
+    if (!broken && w >= 2 && h > 0) post(ready);
   }
 
   @Override

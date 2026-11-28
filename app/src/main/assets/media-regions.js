@@ -1,6 +1,6 @@
 (() => {
   // This script only returns page geometry; all image sampling happens in the app.
-  const key = Symbol.for("pane.media-regions.v1");
+  const key = Symbol.for("e3d.media-regions.v1");
   const state = window[key] || (window[key] = { ids: new WeakMap(), next: 1 });
   const out = [], vw = innerWidth, vh = innerHeight;
   if (!vw || !vh) return out;

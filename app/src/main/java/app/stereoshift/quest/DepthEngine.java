@@ -45,7 +45,7 @@ final class DepthEngine {
           try {
             result = predict();
           } catch (Exception | LinkageError e) {
-            Log.e("PaneBrowser", "Depth inference unavailable", e);
+            Log.e("E3DBrowser", "Depth inference unavailable", e);
           }
           final ByteBuffer map = result;
           ui.post(

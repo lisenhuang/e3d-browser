@@ -10,7 +10,7 @@ import java.util.Locale;
 import java.util.Map;
 
 final class LocalPages {
-  static final String HOST = "start.pane.invalid", HOME = "https://" + HOST + "/";
+  static final String HOST = "start.e3d.invalid", HOME = "https://" + HOST + "/";
   private static final Map<String, String> TYPES =
       Map.of(
           "home.html",
@@ -30,7 +30,14 @@ final class LocalPages {
 
   static boolean local(Uri uri) {
     return "https".equals(uri.getScheme())
-        && (HOST.equals(uri.getHost()) || "home.stereoshift.invalid".equals(uri.getHost()));
+        && (HOST.equals(uri.getHost())
+            || "start.pane.invalid".equals(uri.getHost())
+            || "home.stereoshift.invalid".equals(uri.getHost()));
+  }
+
+  static boolean matchesPath(String url, String path) {
+    Uri uri = Uri.parse(url);
+    return local(uri) && path.equals(uri.getPath());
   }
 
   static WebResourceResponse serve(AssetManager assets, WebResourceRequest req) {
