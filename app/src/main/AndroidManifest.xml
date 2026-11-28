@@ -3,9 +3,11 @@
     <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
     <uses-feature android:name="android.hardware.vr.headtracking" android:version="1" android:required="false"/>
     <application android:label="StereoShift Browser" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false" android:usesCleartextTraffic="false" android:hardwareAccelerated="true">
+        <uses-native-library android:name="libopenxr.google.so" android:required="false"/>
         <meta-data android:name="com.oculus.supportedDevices" android:value="quest3|quest3s"/>
         <meta-data android:name="com.oculus.vr.focusaware" android:value="true"/>
         <activity android:name=".BrowserActivity" android:configChanges="screenSize|orientation|keyboardHidden|keyboard|screenLayout|density|uiMode" android:screenOrientation="landscape" android:exported="true" android:launchMode="singleTask">
+            <property android:name="android.window.PROPERTY_XR_ACTIVITY_START_MODE" android:value="XR_ACTIVITY_START_MODE_FULL_SPACE_UNMANAGED"/>
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>

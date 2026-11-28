@@ -90,8 +90,8 @@ void Theater::open() {
     uint32_t count=0; check(xrEnumerateSwapchainFormats(session,0,&count,nullptr),"Count display formats");
     std::vector<int64_t> formats(count); check(xrEnumerateSwapchainFormats(session,count,&count,formats.data()),"Read display formats");
     auto supported=[&](int64_t f){return std::find(formats.begin(),formats.end(),f)!=formats.end();};
-    srgb=!supported(GL_RGBA8);
-    if(srgb && !supported(GL_SRGB8_ALPHA8)) throw std::runtime_error("No compatible XR color format");
+    srgb=supported(GL_SRGB8_ALPHA8);
+    if(!srgb && !supported(GL_RGBA8)) throw std::runtime_error("No compatible XR color format");
     XrSwapchainCreateInfo sc{XR_TYPE_SWAPCHAIN_CREATE_INFO}; sc.format=srgb?GL_SRGB8_ALPHA8:GL_RGBA8;
     sc.usageFlags=XR_SWAPCHAIN_USAGE_COLOR_ATTACHMENT_BIT|XR_SWAPCHAIN_USAGE_SAMPLED_BIT; sc.sampleCount=1;
     sc.width=PanelW*2; sc.height=PanelH; sc.faceCount=1; sc.arraySize=1; sc.mipCount=1;
@@ -204,7 +204,7 @@ void Theater::frame() {
             if(glCheckFramebufferStatus(GL_FRAMEBUFFER)!=GL_FRAMEBUFFER_COMPLETE) throw std::runtime_error("Invalid XR framebuffer");
             b.clear();
             for(int i=0;i<2;i++) {
-                glViewport(i*PanelW,0,PanelW,PanelH); b.paint(i==0?-1:1,false,srgb);
+                glViewport(i*PanelW,0,PanelW,PanelH); b.paint(i==0?-1:1,false,true);
                 auto& q=quads[i]; q.space=world; q.pose=panel; q.size={width,height};
                 q.eyeVisibility=i==0?XR_EYE_VISIBILITY_LEFT:XR_EYE_VISIBILITY_RIGHT;
                 q.subImage.swapchain=swap; q.subImage.imageRect={{i*PanelW,0},{PanelW,PanelH}};

@@ -13,7 +13,8 @@ public final class BrowserActivity extends Activity implements SurfaceHolder.Cal
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().getDecorView().setSystemUiVisibility(5894);
-        headset=getPackageManager().hasSystemFeature("android.hardware.vr.headtracking");
+        headset=getPackageManager().hasSystemFeature("android.hardware.vr.headtracking")
+            || getPackageManager().hasSystemFeature("android.software.xr.api.openxr");
         surface=new SurfaceView(this); setContentView(surface); surface.getHolder().addCallback(this);
         surface.setOnTouchListener((v,e) -> {
             if(host==null || headset) return false;

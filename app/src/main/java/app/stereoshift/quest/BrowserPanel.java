@@ -47,6 +47,7 @@ final class BrowserPanel extends Presentation {
         super(context,display);
         this.host=host;
         Context c=getContext();
+        keyboard=new LinearLayout(c);
         face=Typeface.createFromAsset(c.getAssets(),"Barlow-Medium.ttf");
         root=new LinearLayout(c); root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.rgb(16,33,31));
@@ -55,13 +56,18 @@ final class BrowserPanel extends Presentation {
         root.addView(bar,-1,BAR);
         Button home=button("Home", v -> webHome()); bar.addView(home);
         bar.addView(button("‹",v -> back())); bar.addView(button("›",v -> forward()));
-        address=new EditText(c); address.setSingleLine(); address.setSelectAllOnFocus(true);
+        address=new EditText(c); address.setSingleLine();
         address.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);
         address.setShowSoftInputOnFocus(false); address.setTextSize(19); address.setTypeface(face);
         address.setTextColor(Color.WHITE); address.setHintTextColor(0xffa5beb1); address.setHint("Search or enter address");
         address.setPadding(16,0,10,0); address.setBackground(bg(0xff304841));
         bar.addView(address,new LinearLayout.LayoutParams(0,-1,1));
-        address.setOnClickListener(v -> showKeys(false));
+        address.setOnClickListener(v -> { showKeys(false); address.selectAll(); });
+        address.setOnTouchListener((v,event) -> {
+            if (keyboard.getVisibility()==View.VISIBLE && !keyboardForPage) return false;
+            if (event.getActionMasked()==MotionEvent.ACTION_UP) address.performClick();
+            return true;
+        });
         address.setOnEditorActionListener((v,id,event) -> { navigate(); return true; });
         bar.addView(button("Go",v -> navigate()));
         modeButton=button("Flat",v -> setMode((host.mode+1)%3)); bar.addView(modeButton);
@@ -95,7 +101,7 @@ final class BrowserPanel extends Presentation {
             }
         });
         root.addView(web,new LinearLayout.LayoutParams(-1,0,1));
-        keyboard=new LinearLayout(c); keyboard.setOrientation(LinearLayout.VERTICAL);
+        keyboard.setOrientation(LinearLayout.VERTICAL);
         keyboard.setPadding(96,6,96,6); keyboard.setBackgroundColor(0xff1d342e); keyboard.setVisibility(View.GONE);
         root.addView(keyboard,-1,-2); makeKeyboard();
         web.setOnTouchListener((v,event) -> {
@@ -200,7 +206,9 @@ final class BrowserPanel extends Presentation {
             int a=Math.max(0,address.getSelectionStart()), b=Math.max(0,address.getSelectionEnd());
             int lo=Math.min(a,b), hi=Math.max(a,b);
             if(key.equals("Delete") && lo==hi) lo=Math.max(0,lo-1);
-            address.getText().replace(lo,hi,key.equals("Delete")?"":text);
+            String inserted=key.equals("Delete") ? "" : text;
+            address.getText().replace(lo,hi,inserted);
+            address.setSelection(lo+inserted.length());
         }
     }
     void pointer(float x,float y,int action) {
