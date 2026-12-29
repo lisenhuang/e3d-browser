@@ -6,3 +6,9 @@ local.properties
 *.iml
 *.apk
 .DS_Store
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/
+.build/

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Two views of Mars</title>
+  <style>
+    :root { --ink: #221e1c; --muted: #675f57; --rust: #aa4020; --rule: #d9d1c8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #faf8f3; color: var(--ink); font: 17px/1.5 -apple-system, system-ui, sans-serif; }
+    main { width: min(90%, 1320px); margin: 0 auto; padding: clamp(22px, 2.6vw, 40px) 0 40px; }
+    .masthead, .masthead span, figcaption, button { display: flex; align-items: center; }
+    .masthead {
+      justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--rule);
+      text-transform: uppercase; letter-spacing: .16em; font-size: 13px; font-weight: 700;
+    }
+    .masthead span { gap: 12px; }
+    .masthead .series { color: var(--rust); }
+    .masthead .planet { color: var(--muted); font-size: 12px; font-weight: 550; }
+    h1 { margin: .32em 0 .14em; font: 400 clamp(44px, 6.5vw, 92px)/1.08 Georgia, serif; letter-spacing: -.055em; }
+    h1 em { padding-right: .08em; font-weight: 400; }
+    .intro { color: #574f48; margin: 0 0 clamp(22px, 2.45vw, 36px); font-size: clamp(17px, 1.7vw, 24px); }
+    .spread { display: grid; grid-template-columns: 3fr 2fr; gap: clamp(18px, 2.1vw, 32px); }
+    figure { min-width: 0; margin: 0; }
+    img, video { display: block; width: 100%; object-fit: cover; }
+    img { aspect-ratio: 2; object-position: 50% 27%; }
+    video { aspect-ratio: 4 / 3; background: #332621; }
+    figcaption { min-height: 60px; gap: 12px; margin-top: 12px; }
+    .number { align-self: flex-start; margin-top: 4px; font: italic 21px Georgia, serif; color: var(--rust); }
+    strong { display: block; font-size: clamp(18px, 1.65vw, 24px); font-weight: 600; letter-spacing: -.025em; }
+    small { display: block; color: var(--muted); font-size: clamp(14px, 1.2vw, 17px); }
+    button {
+      gap: 9px; flex-shrink: 0; margin-left: auto; min-height: 44px; padding: 0 17px;
+      border: 1px solid #c8bcb0; border-radius: 32px; color: inherit; background: transparent;
+      font: 600 15px -apple-system, system-ui, sans-serif; cursor: pointer;
+    }
+    button:hover, button:focus-visible { background: #eee7de; }
+    button::before { content: ""; border: 7px solid transparent; border-left: 11px solid currentColor; border-right: 0; }
+    button.playing::before { height: 13px; width: 4px; border: 0; border-inline: 4px solid currentColor; }
+    footer {
+      margin-top: clamp(24px, 2.5vw, 42px); border-top: 1px solid var(--rule); padding-top: 8px;
+      color: var(--muted); font-size: 15px;
+    }
+    footer p { margin: 10px 0 0; }
+    a { color: var(--rust); text-underline-offset: .2em; }
+    @media (max-width: 960px) {
+      figcaption { gap: 8px; }
+      .number { display: none; }
+      button { padding: 0 13px; }
+    }
+    @media (max-width: 740px) {
+      .spread { grid-template-columns: 1fr; }
+      .masthead .planet svg { display: none; }
+      img { aspect-ratio: 3 / 2; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <span class="series">
+        <svg width="27" height="27" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true">
+          <circle cx="14" cy="14" r="13.5"/>
+          <path d="M1 12Q8 15 14 9T27 7M0 16Q8 19 15 13T28 11M1 20Q9 23 16 17T28 15"
+                fill="none" stroke="#faf8f3" stroke-width="1.6"/>
+        </svg>
+        Field notes
+      </span>
+      <span class="planet">
+        Planet 04
+        <svg width="111" height="20" viewBox="0 0 111 20" fill="#c5bbb0" aria-hidden="true">
+          <circle cx="3" cy="10" r="2"/><circle cx="14" cy="10" r="3.5"/>
+          <circle cx="27" cy="10" r="4"/><circle cx="41" cy="10" r="5" fill="#bd4824"/>
+          <circle cx="59" cy="10" r="7.5"/><circle cx="77" cy="10" r="6"/>
+          <circle cx="92" cy="10" r="4.5"/><circle cx="106" cy="10" r="4"/>
+        </svg>
+      </span>
+    </header>
+
+    <article>
+      <h1>Two views of <em>Mars</em></h1>
+      <p class="intro">Curiosity looks across ancient sandstone. Above Jezero Crater, Perseverance is seconds from landing.</p>
+      <div class="spread">
+        <figure>
+          <img src="Mars.jpg" alt="A sandy valley between ledges of layered sandstone on Mount Sharp">
+          <figcaption>
+            <span class="number">01</span>
+            <div><strong>Murray Buttes</strong><small>Curiosity · 8 September 2016</small></div>
+          </figcaption>
+        </figure>
+        <figure>
+          <video id="descent" src="descent.mp4" preload="auto" muted autoplay playsinline loop
+                 aria-label="A slow pan across a photograph of Perseverance suspended above Mars"></video>
+          <figcaption>
+            <span class="number">02</span>
+            <div><strong>Jezero Crater</strong><small>Perseverance · 18 February 2021</small></div>
+            <button type="button" aria-controls="descent">Play</button>
+          </figcaption>
+        </figure>
+      </div>
+
+      <footer>
+        <p>Wind once piled sand into dunes at <a href="https://science.nasa.gov/photojournal/farewell-to-murray-buttes-image-2/">Murray Buttes</a>.
+           The slant of those dunes survives in the rock. The six-second loop pans across a single
+           <a href="https://science.nasa.gov/photojournal/high-resolution-still-image-of-perseverances-landing/">landing photograph</a> taken from the descent stage.</p>
+        <p>01 &nbsp; NASA/JPL-Caltech/MSSS &nbsp; · &nbsp; 02 &nbsp; NASA/JPL-Caltech</p>
+      </footer>
+    </article>
+  </main>
+  <script>
+    const video = document.getElementById("descent");
+    const button = document.querySelector("button");
+    function syncPlayback() {
+      button.classList.toggle("playing", !video.paused);
+      button.textContent = video.paused ? "Play" : "Pause";
+    }
+    video.addEventListener("play", syncPlayback);
+    video.addEventListener("pause", syncPlayback);
+    button.addEventListener("click", () => {
+      if (video.paused) video.play().catch(syncPlayback);
+      else video.pause();
+    });
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      video.autoplay = false;
+      video.pause();
+    }
+    syncPlayback();
+  </script>
+</body>
+</html>
